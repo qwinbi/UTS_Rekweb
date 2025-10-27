@@ -9,35 +9,23 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    // Regular user dashboard
+    // Dashboard untuk semua user (akan redirect berdasarkan role)
     public function index()
     {
-        $totalWisata = Wisata::where('is_active', true)->count();
-        $totalPaket = PaketPerjalanan::where('is_active', true)->count();
-        $totalPenginapan = Penginapan::where('is_active', true)->count();
-
-        $popularPackages = PaketPerjalanan::where('is_popular', true)
-            ->where('is_active', true)
-            ->take(3)
-            ->get();
-
-        $recommendedAccommodations = Penginapan::where('is_rekomendasi', true)
-            ->where('is_active', true)
-            ->take(3)
-            ->get();
-
-        return view('dashboard', compact(
-            'totalWisata', 
-            'totalPaket', 
-            'totalPenginapan',
-            'popularPackages',
-            'recommendedAccommodations'
-        ));
+        if (auth()->user()->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+        
+        return redirect()->route('guest.dashboard');
     }
 
-    // Admin dashboard
+    // Dashboard khusus Admin
     public function admin()
     {
+        if (!auth()->user()->isAdmin()) {
+            abort(403, 'Unauthorized access.');
+        }
+
         $totalWisata = Wisata::count();
         $totalPaket = PaketPerjalanan::count();
         $totalPenginapan = Penginapan::count();
@@ -46,9 +34,14 @@ class DashboardController extends Controller
         $activePaket = PaketPerjalanan::where('is_active', true)->count();
         $activePenginapan = Penginapan::where('is_active', true)->count();
 
-        $recentWisata = Wisata::latest()->take(5)->get();
-        $recentPaket = PaketPerjalanan::latest()->take(5)->get();
-        $recentPenginapan = Penginapan::latest()->take(5)->get(); // Fixed variable name
+        $recentWisata = Wisata::where('is_active', true)->latest()->take(5)->get();
+        $recentPaket = PaketPerjalanan::where('is_active', true)->latest()->take(5)->get();
+        $recentPenginapan = Penginapan::where('is_active', true)->latest()->take(5)->get();
+
+        $popularPackages = PaketPerjalanan::where('is_popular', true)
+            ->where('is_active', true)
+            ->take(3)
+            ->get();
 
         return view('admin.dashboard', compact(
             'totalWisata', 
@@ -59,7 +52,40 @@ class DashboardController extends Controller
             'activePenginapan',
             'recentWisata',
             'recentPaket',
-            'recentPenginapan' // Fixed variable name
+            'recentPenginapan',
+            'popularPackages'
+        ));
+    }
+
+    // Dashboard khusus Guest/User Biasa
+    public function guest()
+    {
+        $totalWisata = Wisata::where('is_active', true)->count();
+        $totalPaket = PaketPerjalanan::where('is_active', true)->count();
+        $totalPenginapan = Penginapan::where('is_active', true)->count();
+
+        $popularPackages = PaketPerjalanan::where('is_popular', true)
+            ->where('is_active', true)
+            ->take(6)
+            ->get();
+
+        $recommendedAccommodations = Penginapan::where('is_rekomendasi', true)
+            ->where('is_active', true)
+            ->take(6)
+            ->get();
+
+        $featuredWisata = Wisata::where('is_active', true)
+            ->inRandomOrder()
+            ->take(6)
+            ->get();
+
+        return view('guest.dashboard', compact(
+            'totalWisata', 
+            'totalPaket', 
+            'totalPenginapan',
+            'popularPackages',
+            'recommendedAccommodations',
+            'featuredWisata'
         ));
     }
 }

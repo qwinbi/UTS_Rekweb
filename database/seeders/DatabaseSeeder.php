@@ -11,95 +11,73 @@ use App\Models\Penginapan;
 
 class DatabaseSeeder extends Seeder
 {
-    public function run()
+    public function run(): void
     {
-        // ==========================
-        // Users
-        // ==========================
-        User::create([
-            'name' => 'Admin',
-            'email' => 'admin@mail.com',
-            'password' => Hash::make('041102'),
-            'is_admin' => true,
-            'role' => 'admin',
-            'email_verified_at' => now(),
-        ]);
+        // === USERS ===
+        User::updateOrCreate(
+            ['email' => 'admin@email.com'],
+            [
+                'name' => 'Admin',
+                'password' => Hash::make('54321'),
+                'role' => 'admin',
+                'email_verified_at' => now(),
+            ]
+        );
 
-        User::create([
-            'name' => 'Guest',
-            'email' => 'guest@mail.com',
-            'password' => Hash::make('12345'),
-            'is_admin' => false,
-            'role' => 'guest',
-            'email_verified_at' => now(),
-        ]);
+        User::updateOrCreate(
+            ['email' => 'guest@email.com'],
+            [
+                'name' => 'Guest',
+                'password' => Hash::make('12345'),
+                'role' => 'guest',
+                'email_verified_at' => now(),
+            ]
+        );
 
-        // ==========================
-        // Wisata
-        // ==========================
+        // === WISATA ===
         Wisata::create([
             'nama_tempat' => 'Malioboro',
-            'slug' => 'malioboro',
             'lokasi' => 'Jl. Malioboro, Yogyakarta',
             'deskripsi' => 'Jalan shopping terkenal di Yogyakarta dengan berbagai toko dan kuliner khas.',
-            'kategori' => 'budaya',
-            'foto' => 'wisatas/malioboro.jpg',
-            'rating' => 4.5,
-            'jam_buka' => '08:00:00',
-            'jam_tutup' => '22:00:00',
             'harga_tiket' => 0,
+            'foto' => 'wisatas/malioboro.jpg',
             'is_active' => true,
         ]);
 
         Wisata::create([
             'nama_tempat' => 'Candi Prambanan',
-            'slug' => 'candi-prambanan',
-            'lokasi' => 'Jl. Raya Solo - Yogyakarta No.16, Kranggan, Bokoharjo, Kec. Prambanan, Kabupaten Sleman',
-            'deskripsi' => 'Candi Hindu terbesar di Indonesia dengan arsitektur megah.',
-            'kategori' => 'budaya',
-            'foto' => 'wisatas/prambanan.jpg',
-            'rating' => 4.8,
-            'jam_buka' => '06:00:00',
-            'jam_tutup' => '17:00:00',
+            'lokasi' => 'Jl. Raya Solo - Yogyakarta No.16',
+            'deskripsi' => 'Candi Hindu terbesar di Indonesia dengan arsitektur yang megah.',
             'harga_tiket' => 50000,
+            'foto' => 'wisatas/prambanan.jpg',
             'is_active' => true,
         ]);
 
-        // ==========================
-        // Paket Perjalanan
-        // ==========================
+        // === PAKET PERJALANAN ===
         PaketPerjalanan::create([
             'nama_paket' => 'Paket 1 Hari Jogja Ekspres',
-            'slug' => 'paket-1-hari-jogja-ekspres',
             'harga' => 500000,
             'durasi' => 1,
             'min_orang' => 2,
             'max_orang' => 6,
-            'fasilitas' => 'Transportasi AC, Guide profesional, Tiket masuk 3 wisata, Makan siang 1x, Air mineral, Dokumentasi foto',
+            'fasilitas' => 'Transportasi AC, Guide, Tiket masuk 3 wisata, Makan siang 1x',
             'deskripsi' => 'Paket wisata 1 hari mengunjungi tempat-tempat ikonik Jogja.',
-            'itinerary' => "08:00 - Penjemputan di hotel\n09:00 - Candi Prambanan\n12:00 - Makan siang\n13:30 - Keraton Yogyakarta\n15:30 - Malioboro\n17:00 - Pengantaran ke hotel",
-            'syarat_ketentuan' => 'Harga sudah termasuk semua fasilitas. Tidak termasuk pengeluaran pribadi.',
+            'itinerary' => "08:00 - Penjemputan\n09:00 - Candi Prambanan\n12:00 - Makan siang\n13:30 - Keraton\n15:30 - Malioboro\n17:00 - Pengantaran",
+            'syarat_ketentuan' => 'Harga sudah termasuk fasilitas, tidak termasuk pengeluaran pribadi.',
             'is_popular' => true,
             'is_active' => true,
         ]);
 
-        // ==========================
-        // Penginapan
-        // ==========================
+        // === PENGINAPAN ===
         Penginapan::create([
             'nama_penginapan' => 'Hotel Grand Inna Malioboro',
-            'slug' => 'hotel-grand-inna-malioboro',
-            'alamat' => 'Jl. Malioboro No.60, Suryatmajan, Danurejan, Yogyakarta 55213',
+            'alamat' => 'Jl. Malioboro No.60, Yogyakarta',
             'kontak' => '0274-123456',
-            'email' => 'info@grandinnamalioboro.com',
-            'website' => 'https://grandinnamalioboro.com',
             'harga_per_malam' => 450000,
             'tipe' => 'hotel',
-            'bintang' => 4,
-            'fasilitas' => 'AC, WiFi gratis, Breakfast, Swimming pool, Restaurant, Room service, Parking',
-            'deskripsi' => 'Hotel bersejarah di jantung kota Yogyakarta, tepat di seberang Malioboro.',
+            'fasilitas' => 'AC, WiFi, Breakfast, Swimming pool',
+            'deskripsi' => 'Hotel bersejarah di jantung kota Yogyakarta.',
             'foto' => 'penginapans/hotel-malioboro.jpg',
-            'rating' => 4.7,
             'is_rekomendasi' => true,
             'is_active' => true,
         ]);

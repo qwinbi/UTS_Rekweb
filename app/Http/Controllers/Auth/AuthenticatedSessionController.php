@@ -1,48 +1,46 @@
 <?php
 
-namespace App\Http\Controllers\Auth;
-
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Auth\LoginRequest;
-use App\Providers\RouteServiceProvider;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
+use App\Http\Controllers\DashboardController;
 
-class AuthenticatedSessionController extends Controller
-{
-    /**
-     * Display the login view.
-     */
-    public function create(): View
-    {
-        return view('auth.login');
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| File ini berisi semua route untuk aplikasi web kamu.
+| Sudah termasuk route login/register (Breeze) dan proteksi admin/guest.
+|
+*/
+
+// 🏠 Halaman utama — redirect sesuai role
+Route::get('/', function () {
+    if (Auth::check()) {
+        return Auth::user()->role === 'admin'
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('guest.dashboard');
     }
 
-    /**
-     * Handle an incoming authentication request.
-     */
-    public function store(LoginRequest $request): RedirectResponse
-    {
-        $request->authenticate();
+    return redirect()->route('login');
+});
 
-        $request->session()->regenerate();
+// =====================
+// 🔒 ROUTE KHUSUS ADMIN
+// =====================
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/admin/dashboard', [DashboardController::class, 'admin'])
+        ->name('admin.dashboard');
+});
 
-        return redirect()->intended(RouteServiceProvider::HOME);
-    }
+// =====================
+// 👤 ROUTE UNTUK GUEST
+// =====================
+Route::middleware(['auth'])->group(function () {
+    Route::get('/guest/dashboard', [DashboardController::class, 'index'])
+        ->name('guest.dashboard');
+});
 
-    /**
-     * Destroy an authenticated session.
-     */
-    public function destroy(Request $request): RedirectResponse
-    {
-        Auth::guard('web')->logout();
-
-        $request->session()->invalidate();
-
-        $request->session()->regenerateToken();
-
-        return redirect('/');
-    }
-}
+// =====================
+// 🔑 ROUTE LOGIN & REGISTER (Breeze)
+// =====================
