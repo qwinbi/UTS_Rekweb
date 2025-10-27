@@ -4,12 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\PaketPerjalanan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class PaketPerjalananController extends Controller
 {
     public function index()
     {
-        $pakets = PaketPerjalanan::latest()->get();
+        $pakets = PaketPerjalanan::where('is_active', true)->latest()->get();
         return view('paket-perjalanans.index', compact('pakets'));
     }
 
@@ -24,9 +25,19 @@ class PaketPerjalananController extends Controller
             'nama_paket' => 'required|string|max:255',
             'harga' => 'required|numeric|min:0',
             'durasi' => 'required|integer|min:1',
+            'min_orang' => 'required|integer|min:1',
+            'max_orang' => 'nullable|integer|min:1',
             'fasilitas' => 'required|string',
             'deskripsi' => 'required|string',
+            'itinerary' => 'nullable|string',
+            'syarat_ketentuan' => 'nullable|string',
+            'is_popular' => 'sometimes|boolean',
         ]);
+
+        // Generate slug and set defaults
+        $validated['slug'] = Str::slug($validated['nama_paket']);
+        $validated['is_active'] = true;
+        $validated['is_popular'] = $validated['is_popular'] ?? false;
 
         PaketPerjalanan::create($validated);
 
@@ -35,6 +46,10 @@ class PaketPerjalananController extends Controller
 
     public function show(PaketPerjalanan $paketPerjalanan)
     {
+        if (!$paketPerjalanan->is_active && !auth()->user()->isAdmin()) {
+            abort(404);
+        }
+
         return view('paket-perjalanans.show', compact('paketPerjalanan'));
     }
 
@@ -49,9 +64,20 @@ class PaketPerjalananController extends Controller
             'nama_paket' => 'required|string|max:255',
             'harga' => 'required|numeric|min:0',
             'durasi' => 'required|integer|min:1',
+            'min_orang' => 'required|integer|min:1',
+            'max_orang' => 'nullable|integer|min:1',
             'fasilitas' => 'required|string',
             'deskripsi' => 'required|string',
+            'itinerary' => 'nullable|string',
+            'syarat_ketentuan' => 'nullable|string',
+            'is_popular' => 'sometimes|boolean',
+            'is_active' => 'sometimes|boolean',
         ]);
+
+        // Update slug if nama_paket changed
+        if ($paketPerjalanan->isDirty('nama_paket')) {
+            $validated['slug'] = Str::slug($validated['nama_paket']);
+        }
 
         $paketPerjalanan->update($validated);
 

@@ -1,124 +1,120 @@
 @extends('layouts.app')
 
+@section('title', 'Edit Wisata - Vielunaid')
+
 @section('content')
-<div class="card fade-in-up">
-    <div class="card-header">
-        <h4><i class="fas fa-edit me-2"></i>Edit Wisata</h4>
+<div class="row mb-4 fade-in-down">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="text-gradient">
+                    <i class="bi bi-pencil"></i> Edit Wisata
+                </h1>
+                <p class="lead">Edit data wisata: {{ $wisata->nama_tempat }}</p>
+            </div>
+            <a href="{{ route('wisatas.index') }}" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Kembali
+            </a>
+        </div>
     </div>
-    <div class="card-body">
-        <form action="{{ route('wisata.update', $wisata->id) }}" method="POST" enctype="multipart/form-data">
-            @csrf
-            @method('PUT')
-            
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <label for="nama_tempat" class="form-label">Nama Tempat <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control @error('nama_tempat') is-invalid @enderror" 
-                               id="nama_tempat" name="nama_tempat" value="{{ old('nama_tempat', $wisata->nama_tempat) }}" required>
-                        @error('nama_tempat')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+</div>
+
+<div class="row justify-content-center stagger-item">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header-custom">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-geo-alt"></i> Form Edit Wisata
+                </h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ route('wisatas.update', $wisata) }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="nama_tempat" class="form-label">Nama Tempat *</label>
+                                <input type="text" class="form-control @error('nama_tempat') is-invalid @enderror" 
+                                       id="nama_tempat" name="nama_tempat" 
+                                       value="{{ old('nama_tempat', $wisata->nama_tempat) }}" required>
+                                @error('nama_tempat')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="lokasi" class="form-label">Lokasi *</label>
+                                <input type="text" class="form-control @error('lokasi') is-invalid @enderror" 
+                                       id="lokasi" name="lokasi" 
+                                       value="{{ old('lokasi', $wisata->lokasi) }}" required>
+                                @error('lokasi')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="lokasi" class="form-label">Lokasi <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control @error('lokasi') is-invalid @enderror" 
-                               id="lokasi" name="lokasi" value="{{ old('lokasi', $wisata->lokasi) }}" required>
-                        @error('lokasi')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="kategori" class="form-label">Kategori <span class="text-danger">*</span></label>
-                        <select class="form-select @error('kategori') is-invalid @enderror" id="kategori" name="kategori" required>
+                    <div class="form-group">
+                        <label for="kategori" class="form-label">Kategori *</label>
+                        <select class="form-select @error('kategori') is-invalid @enderror" 
+                                id="kategori" name="kategori" required>
                             <option value="">Pilih Kategori</option>
-                            <option value="Alam" {{ old('kategori', $wisata->kategori) == 'Alam' ? 'selected' : '' }}>🌿 Alam</option>
-                            <option value="Sejarah" {{ old('kategori', $wisata->kategori) == 'Sejarah' ? 'selected' : '' }}>🏛️ Sejarah</option>
-                            <option value="Budaya" {{ old('kategori', $wisata->kategori) == 'Budaya' ? 'selected' : '' }}>🎭 Budaya</option>
-                            <option value="Belanja" {{ old('kategori', $wisata->kategori) == 'Belanja' ? 'selected' : '' }}>🛍️ Belanja</option>
-                            <option value="Kuliner" {{ old('kategori', $wisata->kategori) == 'Kuliner' ? 'selected' : '' }}>🍜 Kuliner</option>
-                            <option value="Modern" {{ old('kategori', $wisata->kategori) == 'Modern' ? 'selected' : '' }}>🏙️ Modern</option>
+                            <option value="alam" {{ old('kategori', $wisata->kategori) == 'alam' ? 'selected' : '' }}>Alam</option>
+                            <option value="budaya" {{ old('kategori', $wisata->kategori) == 'budaya' ? 'selected' : '' }}>Budaya</option>
+                            <option value="kuliner" {{ old('kategori', $wisata->kategori) == 'kuliner' ? 'selected' : '' }}>Kuliner</option>
+                            <option value="modern" {{ old('kategori', $wisata->kategori) == 'modern' ? 'selected' : '' }}>Modern</option>
                         </select>
                         @error('kategori')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
-                </div>
 
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <label for="foto" class="form-label">Foto Wisata</label>
-                        <input type="file" class="form-control @error('foto') is-invalid @enderror" 
-                               id="foto" name="foto" accept="image/*"
-                               onchange="previewImage(this)">
-                        @error('foto')
+                    <div class="form-group">
+                        <label for="deskripsi" class="form-label">Deskripsi *</label>
+                        <textarea class="form-control @error('deskripsi') is-invalid @enderror" 
+                                  id="deskripsi" name="deskripsi" rows="4" required>{{ old('deskripsi', $wisata->deskripsi) }}</textarea>
+                        @error('deskripsi')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
-                        <div class="form-text">Kosongkan jika tidak ingin mengubah foto</div>
-                        
-                        <!-- Current Image -->
+                    </div>
+
+                    <div class="form-group">
+                        <label for="foto" class="form-label">Foto Wisata</label>
+                        <input type="file" class="form-control @error('foto') is-invalid @enderror" 
+                               id="foto" name="foto" accept="image/*">
+                        <div class="form-text">
+                            Biarkan kosong jika tidak ingin mengubah foto. Format: JPG, PNG, JPEG. Maksimal: 5MB
+                        </div>
                         @if($wisata->foto)
-                            <div class="mt-3">
+                            <div class="mt-2">
                                 <label class="form-label">Foto Saat Ini:</label>
-                                <div class="text-center">
-                                    <img src="{{ asset('images/wisata/' . $wisata->foto) }}" 
+                                <div>
+                                    <img src="{{ asset('storage/' . $wisata->foto) }}" 
                                          alt="{{ $wisata->nama_tempat }}" 
-                                         class="img-fluid rounded" style="max-height: 200px;">
-                                    <div class="mt-1">
-                                        <small class="text-muted">{{ $wisata->foto }}</small>
-                                    </div>
+                                         class="img-thumbnail" width="150">
                                 </div>
                             </div>
                         @endif
-                        
-                        <!-- New Image Preview -->
-                        <div class="mt-3 text-center">
-                            <img id="imagePreview" src="#" alt="Preview" class="img-fluid rounded" style="max-height: 200px; display: none;">
-                        </div>
+                        @error('foto')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
-                </div>
-            </div>
 
-            <div class="mb-3">
-                <label for="deskripsi" class="form-label">Deskripsi <span class="text-danger">*</span></label>
-                <textarea class="form-control @error('deskripsi') is-invalid @enderror" 
-                          id="deskripsi" name="deskripsi" rows="5" required>{{ old('deskripsi', $wisata->deskripsi) }}</textarea>
-                @error('deskripsi')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
+                    <div class="form-group mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-save"></i> Update Wisata
+                        </button>
+                        <a href="{{ route('wisatas.index') }}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Batal
+                        </a>
+                    </div>
+                </form>
             </div>
-
-            <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-save me-2"></i>Update Wisata
-                </button>
-                <a href="{{ route('wisata.index') }}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left me-2"></i>Kembali
-                </a>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
-
-<script>
-function previewImage(input) {
-    const preview = document.getElementById('imagePreview');
-    const file = input.files[0];
-    
-    if (file) {
-        const reader = new FileReader();
-        
-        reader.onload = function(e) {
-            preview.src = e.target.result;
-            preview.style.display = 'block';
-        }
-        
-        reader.readAsDataURL(file);
-    } else {
-        preview.style.display = 'none';
-    }
-}
-</script>
 @endsection

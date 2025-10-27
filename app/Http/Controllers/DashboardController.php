@@ -11,10 +11,28 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $totalWisata = Wisata::count();
-        $totalPaket = PaketPerjalanan::count();
-        $totalPenginapan = Penginapan::count();
+        $totalWisata = Wisata::where('is_active', true)->count();
+        $totalPaket = PaketPerjalanan::where('is_active', true)->count();
+        $totalPenginapan = Penginapan::where('is_active', true)->count();
 
-        return view('dashboard', compact('totalWisata', 'totalPaket', 'totalPenginapan'));
+        // Get popular packages for display
+        $popularPackages = PaketPerjalanan::where('is_popular', true)
+            ->where('is_active', true)
+            ->take(3)
+            ->get();
+
+        // Get recommended accommodations
+        $recommendedAccommodations = Penginapan::where('is_rekomendasi', true)
+            ->where('is_active', true)
+            ->take(3)
+            ->get();
+
+        return view('dashboard', compact(
+            'totalWisata', 
+            'totalPaket', 
+            'totalPenginapan',
+            'popularPackages',
+            'recommendedAccommodations'
+        ));
     }
 }

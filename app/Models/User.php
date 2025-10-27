@@ -14,7 +14,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role',
+        'role', // Tambahkan role
     ];
 
     protected $hidden = [
@@ -30,6 +30,7 @@ class User extends Authenticatable
         ];
     }
 
+    // Tambahkan method untuk role
     public function isAdmin()
     {
         return $this->role === 'admin';

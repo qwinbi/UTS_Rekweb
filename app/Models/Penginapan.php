@@ -11,14 +11,26 @@ class Penginapan extends Model
 
     protected $fillable = [
         'nama_penginapan',
+        'slug',
         'alamat',
         'kontak',
+        'email',
+        'website',
         'harga_per_malam',
+        'tipe',
+        'bintang',
         'fasilitas',
-        'foto'
+        'deskripsi',
+        'foto',
+        'rating',
+        'is_rekomendasi',
+        'is_active'
     ];
 
     protected $casts = [
         'harga_per_malam' => 'decimal:2',
+        'rating' => 'decimal:1',
+        'is_rekomendasi' => 'boolean',
+        'is_active' => 'boolean'
     ];
 }

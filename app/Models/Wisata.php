@@ -11,13 +11,24 @@ class Wisata extends Model
 
     protected $fillable = [
         'nama_tempat',
+        'slug',
         'lokasi',
         'deskripsi',
         'kategori',
-        'foto'
+        'foto',
+        'rating',
+        'jam_buka',
+        'jam_tutup',
+        'harga_tiket',
+        'is_active'
     ];
 
     protected $casts = [
-        'harga' => 'decimal:2',
+        'harga_tiket' => 'decimal:2',
+        'rating' => 'decimal:1',
+        'is_active' => 'boolean'
     ];
+
+    // Sementara tanpa boot method untuk avoid error
+    // protected static function boot() ...
 }
