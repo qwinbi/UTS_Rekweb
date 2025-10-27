@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Wisata;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class WisataController extends Controller
 {
@@ -28,23 +29,30 @@ class WisataController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama_tempat' => 'required',
-            'lokasi' => 'required',
-            'deskripsi' => 'required',
-            'kategori' => 'required',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
+            'nama_tempat' => 'required|string|max:255',
+            'lokasi' => 'required|string|max:255',
+            'deskripsi' => 'required|string',
+            'kategori' => 'required|string|max:100',
+            'foto' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
-        $data = $request->all();
-
+        // Handle file upload
         if ($request->hasFile('foto')) {
             $foto = $request->file('foto');
-            $filename = time().'.'.$foto->getClientOriginalExtension();
+            $filename = time() . '_' . uniqid() . '.' . $foto->getClientOriginalExtension();
+            
+            // Simpan file ke folder public/images/wisata
             $foto->move(public_path('images/wisata'), $filename);
-            $data['foto'] = $filename;
         }
 
-        Wisata::create($data);
+        // Simpan data wisata
+        Wisata::create([
+            'nama_tempat' => $request->nama_tempat,
+            'lokasi' => $request->lokasi,
+            'deskripsi' => $request->deskripsi,
+            'kategori' => $request->kategori,
+            'foto' => $filename
+        ]);
 
         return redirect()->route('wisata.index')->with('success', 'Wisata berhasil ditambahkan.');
     }
@@ -62,23 +70,24 @@ class WisataController extends Controller
     public function update(Request $request, Wisata $wisata)
     {
         $request->validate([
-            'nama_tempat' => 'required',
-            'lokasi' => 'required',
-            'deskripsi' => 'required',
-            'kategori' => 'required',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
+            'nama_tempat' => 'required|string|max:255',
+            'lokasi' => 'required|string|max:255',
+            'deskripsi' => 'required|string',
+            'kategori' => 'required|string|max:100',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
         $data = $request->all();
 
+        // Handle file upload jika ada foto baru
         if ($request->hasFile('foto')) {
             // Hapus foto lama jika ada
-            if ($wisata->foto && file_exists(public_path('images/wisata/'.$wisata->foto))) {
-                unlink(public_path('images/wisata/'.$wisata->foto));
+            if ($wisata->foto && file_exists(public_path('images/wisata/' . $wisata->foto))) {
+                unlink(public_path('images/wisata/' . $wisata->foto));
             }
 
             $foto = $request->file('foto');
-            $filename = time().'.'.$foto->getClientOriginalExtension();
+            $filename = time() . '_' . uniqid() . '.' . $foto->getClientOriginalExtension();
             $foto->move(public_path('images/wisata'), $filename);
             $data['foto'] = $filename;
         }
@@ -91,8 +100,8 @@ class WisataController extends Controller
     public function destroy(Wisata $wisata)
     {
         // Hapus foto jika ada
-        if ($wisata->foto && file_exists(public_path('images/wisata/'.$wisata->foto))) {
-            unlink(public_path('images/wisata/'.$wisata->foto));
+        if ($wisata->foto && file_exists(public_path('images/wisata/' . $wisata->foto))) {
+            unlink(public_path('images/wisata/' . $wisata->foto));
         }
 
         $wisata->delete();

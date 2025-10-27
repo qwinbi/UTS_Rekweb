@@ -40,7 +40,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Tabel Penginapans
+        // Tabel Penginapans - UPDATE: tambah kolom foto
         Schema::create('penginapans', function (Blueprint $table) {
             $table->id();
             $table->string('nama_penginapan');
@@ -48,6 +48,7 @@ return new class extends Migration
             $table->string('kontak');
             $table->integer('harga_per_malam');
             $table->text('fasilitas')->nullable();
+            $table->string('foto')->nullable(); // TAMBAHKAN INI
             $table->timestamps();
         });
     }

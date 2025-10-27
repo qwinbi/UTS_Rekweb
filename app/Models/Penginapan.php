@@ -14,6 +14,7 @@ class Penginapan extends Model
         'alamat',
         'kontak',
         'harga_per_malam',
-        'fasilitas'
+        'fasilitas',
+        'foto' // pastikan ini ada
     ];
 }

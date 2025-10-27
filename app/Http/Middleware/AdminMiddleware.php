@@ -8,12 +8,19 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AdminMiddleware
 {
+    /**
+     * Handle an incoming request.
+     *
+     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     */
     public function handle(Request $request, Closure $next): Response
     {
-        if (auth()->check() && auth()->user()->isAdmin()) {
+        // Cek apakah user sudah login dan role-nya admin
+        if (auth()->check() && auth()->user()->role === 'admin') {
             return $next($request);
         }
 
-        return redirect('/dashboard')->with('error', 'Akses ditolak.');
+        // Jika bukan admin, redirect ke dashboard dengan pesan error
+        return redirect('/dashboard')->with('error', 'Akses ditolak. Hanya admin yang bisa mengakses halaman ini.');
     }
 }
