@@ -15,6 +15,10 @@ class Penginapan extends Model
         'kontak',
         'harga_per_malam',
         'fasilitas',
-        'foto' // pastikan ini ada
+        'foto'
+    ];
+
+    protected $casts = [
+        'harga_per_malam' => 'decimal:2',
     ];
 }

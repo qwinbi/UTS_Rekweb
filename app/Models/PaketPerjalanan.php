@@ -16,4 +16,8 @@ class PaketPerjalanan extends Model
         'fasilitas',
         'deskripsi'
     ];
+
+    protected $casts = [
+        'harga' => 'decimal:2',
+    ];
 }

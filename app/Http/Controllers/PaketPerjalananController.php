@@ -9,62 +9,59 @@ class PaketPerjalananController extends Controller
 {
     public function index()
     {
-        $pakets = PaketPerjalanan::all();
-        return view('paket-perjalanan.index', compact('pakets'));
+        $pakets = PaketPerjalanan::latest()->get();
+        return view('paket-perjalanans.index', compact('pakets'));
     }
 
     public function create()
     {
-        return view('paket-perjalanan.create');
+        return view('paket-perjalanans.create');
     }
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'nama_paket' => 'required|string|max:255',
-            'harga' => 'required|integer',
-            'durasi' => 'required|string|max:100',
+            'harga' => 'required|numeric|min:0',
+            'durasi' => 'required|integer|min:1',
             'fasilitas' => 'required|string',
-            'deskripsi' => 'nullable|string'
+            'deskripsi' => 'required|string',
         ]);
 
-        PaketPerjalanan::create($request->all());
+        PaketPerjalanan::create($validated);
 
-        return redirect()->route('paket-perjalanan.index')
-                        ->with('success', 'Paket perjalanan berhasil ditambahkan.');
+        return redirect()->route('paket-perjalanans.index')->with('success', 'Paket perjalanan berhasil ditambahkan!');
     }
 
     public function show(PaketPerjalanan $paketPerjalanan)
     {
-        return view('paket-perjalanan.show', compact('paketPerjalanan'));
+        return view('paket-perjalanans.show', compact('paketPerjalanan'));
     }
 
     public function edit(PaketPerjalanan $paketPerjalanan)
     {
-        return view('paket-perjalanan.edit', compact('paketPerjalanan'));
+        return view('paket-perjalanans.edit', compact('paketPerjalanan'));
     }
 
     public function update(Request $request, PaketPerjalanan $paketPerjalanan)
     {
-        $request->validate([
+        $validated = $request->validate([
             'nama_paket' => 'required|string|max:255',
-            'harga' => 'required|integer',
-            'durasi' => 'required|string|max:100',
+            'harga' => 'required|numeric|min:0',
+            'durasi' => 'required|integer|min:1',
             'fasilitas' => 'required|string',
-            'deskripsi' => 'nullable|string'
+            'deskripsi' => 'required|string',
         ]);
 
-        $paketPerjalanan->update($request->all());
+        $paketPerjalanan->update($validated);
 
-        return redirect()->route('paket-perjalanan.index')
-                        ->with('success', 'Paket perjalanan berhasil diperbarui.');
+        return redirect()->route('paket-perjalanans.index')->with('success', 'Paket perjalanan berhasil diperbarui!');
     }
 
     public function destroy(PaketPerjalanan $paketPerjalanan)
     {
         $paketPerjalanan->delete();
 
-        return redirect()->route('paket-perjalanan.index')
-                        ->with('success', 'Paket perjalanan berhasil dihapus.');
+        return redirect()->route('paket-perjalanans.index')->with('success', 'Paket perjalanan berhasil dihapus!');
     }
 }

@@ -16,4 +16,8 @@ class Wisata extends Model
         'kategori',
         'foto'
     ];
+
+    protected $casts = [
+        'harga' => 'decimal:2',
+    ];
 }

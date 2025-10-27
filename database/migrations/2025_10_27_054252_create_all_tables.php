@@ -8,47 +8,47 @@ return new class extends Migration
 {
     public function up()
     {
-        // Tabel Users
+        // Tabel users
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
             $table->string('password');
-            $table->string('role')->default('guest');
+            $table->enum('role', ['admin', 'guest'])->default('guest');
             $table->timestamps();
         });
 
-        // Tabel Wisatas
+        // Tabel wisatas
         Schema::create('wisatas', function (Blueprint $table) {
             $table->id();
             $table->string('nama_tempat');
             $table->string('lokasi');
             $table->text('deskripsi');
-            $table->string('kategori');
+            $table->enum('kategori', ['alam', 'budaya', 'kuliner', 'modern']);
             $table->string('foto')->nullable();
             $table->timestamps();
         });
 
-        // Tabel Paket Perjalanans
+        // Tabel paket_perjalanans
         Schema::create('paket_perjalanans', function (Blueprint $table) {
             $table->id();
             $table->string('nama_paket');
-            $table->integer('harga');
-            $table->string('durasi');
+            $table->decimal('harga', 12, 2);
+            $table->integer('durasi');
             $table->text('fasilitas');
-            $table->text('deskripsi')->nullable();
+            $table->text('deskripsi');
             $table->timestamps();
         });
 
-        // Tabel Penginapans - UPDATE: tambah kolom foto
+        // Tabel penginapans
         Schema::create('penginapans', function (Blueprint $table) {
             $table->id();
             $table->string('nama_penginapan');
-            $table->string('alamat');
+            $table->text('alamat');
             $table->string('kontak');
-            $table->integer('harga_per_malam');
-            $table->text('fasilitas')->nullable();
-            $table->string('foto')->nullable(); // TAMBAHKAN INI
+            $table->decimal('harga_per_malam', 12, 2);
+            $table->text('fasilitas');
+            $table->string('foto')->nullable();
             $table->timestamps();
         });
     }

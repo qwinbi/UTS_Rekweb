@@ -1,70 +1,58 @@
 <?php
 
-use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\WisataController;
 use App\Http\Controllers\PaketPerjalananController;
 use App\Http\Controllers\PenginapanController;
-use App\Http\Controllers\AboutController;
+use App\Http\Middleware\AdminMiddleware;
 use Illuminate\Support\Facades\Route;
 
-// Public Routes
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+// Authentication Routes (using Laravel Breeze)
+require __DIR__.'/auth.php';
 
-Route::get('/about', [AboutController::class, 'index'])->name('about');
-
-// Authentication Routes
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-
-// Protected Routes - Harus Login
 Route::middleware(['auth'])->group(function () {
-    
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
-    // Wisata Routes - Guest bisa lihat index dan show
-    Route::get('/wisata', [WisataController::class, 'index'])->name('wisata.index');
-    Route::get('/wisata/{wisata}', [WisataController::class, 'show'])->name('wisata.show');
-    
-    // Paket Perjalanan Routes - Guest bisa lihat index dan show
-    Route::get('/paket-perjalanan', [PaketPerjalananController::class, 'index'])->name('paket-perjalanan.index');
-    Route::get('/paket-perjalanan/{paket_perjalanan}', [PaketPerjalananController::class, 'show'])->name('paket-perjalanan.show');
-    
-    // Penginapan Routes - Guest bisa lihat index dan show
-    Route::get('/penginapan', [PenginapanController::class, 'index'])->name('penginapan.index');
-    Route::get('/penginapan/{penginapan}', [PenginapanController::class, 'show'])->name('penginapan.show');
+    // About Page
+    Route::get('/about', function () {
+        return view('about');
+    })->name('about');
+
+    // Wisata Routes
+    Route::resource('wisatas', WisataController::class)->except(['show']);
+    Route::get('wisatas/{wisata}', [WisataController::class, 'show'])->name('wisatas.show');
+
+    // Paket Perjalanan Routes
+    Route::resource('paket-perjalanans', PaketPerjalananController::class)->except(['show']);
+    Route::get('paket-perjalanans/{paketPerjalanan}', [PaketPerjalananController::class, 'show'])->name('paket-perjalanans.show');
+
+    // Penginapan Routes
+    Route::resource('penginapans', PenginapanController::class)->except(['show']);
+    Route::get('penginapans/{penginapan}', [PenginapanController::class, 'show'])->name('penginapans.show');
+
+    // Admin Only Routes
+    Route::middleware([AdminMiddleware::class])->group(function () {
+        Route::get('wisatas/create', [WisataController::class, 'create'])->name('wisatas.create');
+        Route::post('wisatas', [WisataController::class, 'store'])->name('wisatas.store');
+        Route::get('wisatas/{wisata}/edit', [WisataController::class, 'edit'])->name('wisatas.edit');
+        Route::put('wisatas/{wisata}', [WisataController::class, 'update'])->name('wisatas.update');
+        Route::delete('wisatas/{wisata}', [WisataController::class, 'destroy'])->name('wisatas.destroy');
+
+        Route::get('paket-perjalanans/create', [PaketPerjalananController::class, 'create'])->name('paket-perjalanans.create');
+        Route::post('paket-perjalanans', [PaketPerjalananController::class, 'store'])->name('paket-perjalanans.store');
+        Route::get('paket-perjalanans/{paketPerjalanan}/edit', [PaketPerjalananController::class, 'edit'])->name('paket-perjalanans.edit');
+        Route::put('paket-perjalanans/{paketPerjalanan}', [PaketPerjalananController::class, 'update'])->name('paket-perjalanans.update');
+        Route::delete('paket-perjalanans/{paketPerjalanan}', [PaketPerjalananController::class, 'destroy'])->name('paket-perjalanans.destroy');
+
+        Route::get('penginapans/create', [PenginapanController::class, 'create'])->name('penginapans.create');
+        Route::post('penginapans', [PenginapanController::class, 'store'])->name('penginapans.store');
+        Route::get('penginapans/{penginapan}/edit', [PenginapanController::class, 'edit'])->name('penginapans.edit');
+        Route::put('penginapans/{penginapan}', [PenginapanController::class, 'update'])->name('penginapans.update');
+        Route::delete('penginapans/{penginapan}', [PenginapanController::class, 'destroy'])->name('penginapans.destroy');
+    });
 });
 
-// Admin Only Routes - CRUD lengkap (DIPISAH dan DILINDUNGI middleware admin)
-Route::middleware(['auth', 'admin'])->group(function () {
-    
-    // Wisata CRUD
-    Route::get('/wisata/create', [WisataController::class, 'create'])->name('wisata.create');
-    Route::post('/wisata', [WisataController::class, 'store'])->name('wisata.store');
-    Route::get('/wisata/{wisata}/edit', [WisataController::class, 'edit'])->name('wisata.edit');
-    Route::put('/wisata/{wisata}', [WisataController::class, 'update'])->name('wisata.update');
-    Route::delete('/wisata/{wisata}', [WisataController::class, 'destroy'])->name('wisata.destroy');
-    
-    // Paket Perjalanan CRUD
-    Route::get('/paket-perjalanan/create', [PaketPerjalananController::class, 'create'])->name('paket-perjalanan.create');
-    Route::post('/paket-perjalanan', [PaketPerjalananController::class, 'store'])->name('paket-perjalanan.store');
-    Route::get('/paket-perjalanan/{paket_perjalanan}/edit', [PaketPerjalananController::class, 'edit'])->name('paket-perjalanan.edit');
-    Route::put('/paket-perjalanan/{paket_perjalanan}', [PaketPerjalananController::class, 'update'])->name('paket-perjalanan.update');
-    Route::delete('/paket-perjalanan/{paket_perjalanan}', [PaketPerjalananController::class, 'destroy'])->name('paket-perjalanan.destroy');
-    
-    // Penginapan CRUD
-    Route::get('/penginapan/create', [PenginapanController::class, 'create'])->name('penginapan.create');
-    Route::post('/penginapan', [PenginapanController::class, 'store'])->name('penginapan.store');
-    Route::get('/penginapan/{penginapan}/edit', [PenginapanController::class, 'edit'])->name('penginapan.edit');
-    Route::put('/penginapan/{penginapan}', [PenginapanController::class, 'update'])->name('penginapan.update');
-    Route::delete('/penginapan/{penginapan}', [PenginapanController::class, 'destroy'])->name('penginapan.destroy');
-});
-
-// Fallback Route
-Route::fallback(function () {
-    return redirect('/');
+Route::get('/', function () {
+    return redirect('/dashboard');
 });

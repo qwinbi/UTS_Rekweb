@@ -1,136 +1,87 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="mb-1"><i class="fas fa-map-marked-alt me-2"></i>Data Wisata Jogja</h2>
-        <p class="text-muted mb-0">Kelola destinasi wisata di Yogyakarta</p>
-    </div>
-    @if(auth()->user()->isAdmin())
-    <a href="{{ route('wisata.create') }}" class="btn btn-primary">
-        <i class="fas fa-plus me-2"></i>Tambah Wisata
-    </a>
-    @endif
-</div>
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="vielunaid-card vielunaid-fade-in-up">
+            <div class="vielunaid-card-header">
+                <h4><i class="fas fa-{{ isset($wisata) ? 'edit' : 'plus-circle' }} me-2"></i>
+                    {{ isset($wisata) ? 'Edit Wisata' : 'Tambah Wisata Baru' }}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form action="{{ isset($wisata) ? route('wisata.update', $wisata->id) : route('wisata.store') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    @if(isset($wisata))
+                        @method('PUT')
+                    @endif
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="nama_tempat" class="vielunaid-form-label">Nama Tempat</label>
+                                <input type="text" class="form-control vielunaid-form-control" 
+                                       id="nama_tempat" name="nama_tempat" 
+                                       value="{{ old('nama_tempat', $wisata->nama_tempat ?? '') }}" required>
+                            </div>
 
-<div class="card fade-in-up">
-    <div class="card-header">
-        <div class="row align-items-center">
-            <div class="col-md-6">
-                <form method="GET" action="{{ route('wisata.index') }}">
-                    <div class="input-group">
-                        <input type="text" name="search" class="form-control" 
-                               placeholder="Cari wisata..." value="{{ request('search') }}">
-                        <button class="btn btn-outline-secondary" type="submit">
-                            <i class="fas fa-search"></i>
+                            <div class="mb-3">
+                                <label for="lokasi" class="vielunaid-form-label">Lokasi</label>
+                                <input type="text" class="form-control vielunaid-form-control" 
+                                       id="lokasi" name="lokasi" 
+                                       value="{{ old('lokasi', $wisata->lokasi ?? '') }}" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="kategori" class="vielunaid-form-label">Kategori</label>
+                                <select class="form-control vielunaid-form-control" id="kategori" name="kategori" required>
+                                    <option value="">Pilih Kategori</option>
+                                    <option value="Alam" {{ old('kategori', $wisata->kategori ?? '') == 'Alam' ? 'selected' : '' }}>Alam</option>
+                                    <option value="Sejarah" {{ old('kategori', $wisata->kategori ?? '') == 'Sejarah' ? 'selected' : '' }}>Sejarah</option>
+                                    <option value="Budaya" {{ old('kategori', $wisata->kategori ?? '') == 'Budaya' ? 'selected' : '' }}>Budaya</option>
+                                    <option value="Belanja" {{ old('kategori', $wisata->kategori ?? '') == 'Belanja' ? 'selected' : '' }}>Belanja</option>
+                                    <option value="Kuliner" {{ old('kategori', $wisata->kategori ?? '') == 'Kuliner' ? 'selected' : '' }}>Kuliner</option>
+                                    <option value="Modern" {{ old('kategori', $wisata->kategori ?? '') == 'Modern' ? 'selected' : '' }}>Modern</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="foto" class="vielunaid-form-label">Foto Wisata</label>
+                                <input type="file" class="form-control vielunaid-form-control" 
+                                       id="foto" name="foto" accept="image/*"
+                                       {{ !isset($wisata) ? 'required' : '' }}>
+                                <div class="vielunaid-form-text">Format: JPG, PNG, GIF. Maksimal 2MB</div>
+                                
+                                @if(isset($wisata) && $wisata->foto)
+                                <div class="mt-3">
+                                    <label class="vielunaid-form-label">Foto Saat Ini:</label>
+                                    <img src="{{ asset('images/wisata/' . $wisata->foto) }}" 
+                                         class="vielunaid-img" style="max-height: 150px;">
+                                </div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="deskripsi" class="vielunaid-form-label">Deskripsi</label>
+                        <textarea class="form-control vielunaid-form-control" 
+                                  id="deskripsi" name="deskripsi" rows="5" required>{{ old('deskripsi', $wisata->deskripsi ?? '') }}</textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="vielunaid-btn vielunaid-btn-primary">
+                            <i class="fas fa-save me-2"></i>{{ isset($wisata) ? 'Update' : 'Simpan' }} Wisata
                         </button>
+                        <a href="{{ route('wisata.index') }}" class="vielunaid-btn vielunaid-btn-outline-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Kembali
+                        </a>
                     </div>
                 </form>
             </div>
-            <div class="col-md-6 text-end">
-                <span class="text-muted">Total: {{ $wisatas->count() }} wisata</span>
-            </div>
         </div>
     </div>
-    <div class="card-body">
-        @if($wisatas->count() > 0)
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th width="60px">Foto</th>
-                            <th>Nama Tempat</th>
-                            <th>Lokasi</th>
-                            <th>Kategori</th>
-                            <th width="200px">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($wisatas as $wisata)
-                        <tr class="fade-in-up" style="animation-delay: {{ $loop->index * 0.1 }}s">
-                            <td>
-                                @if($wisata->foto)
-                                    <img src="{{ asset('images/wisata/' . $wisata->foto) }}" 
-                                         alt="{{ $wisata->nama_tempat }}" 
-                                         class="rounded" style="width: 50px; height: 50px; object-fit: cover;">
-                                @else
-                                    <div class="bg-secondary rounded d-flex align-items-center justify-content-center" 
-                                         style="width: 50px; height: 50px;">
-                                        <i class="fas fa-image text-white"></i>
-                                    </div>
-                                @endif
-                            </td>
-                            <td>
-                                <div class="fw-semibold">{{ $wisata->nama_tempat }}</div>
-                                <small class="text-muted">{{ Str::limit($wisata->deskripsi, 50) }}</small>
-                            </td>
-                            <td>{{ $wisata->lokasi }}</td>
-                            <td>
-                                <span class="badge bg-primary">
-                                    @switch($wisata->kategori)
-                                        @case('Alam') 🌿 @break
-                                        @case('Sejarah') 🏛️ @break
-                                        @case('Budaya') 🎭 @break
-                                        @case('Belanja') 🛍️ @break
-                                        @case('Kuliner') 🍜 @break
-                                        @case('Modern') 🏙️ @break
-                                    @endswitch
-                                    {{ $wisata->kategori }}
-                                </span>
-                            </td>
-                            <td>
-                                <div class="btn-group btn-group-sm" role="group">
-                                    <a href="{{ route('wisata.show', $wisata->id) }}" class="btn btn-info" 
-                                       data-bs-toggle="tooltip" title="Lihat Detail">
-                                        <i class="fas fa-eye"></i>
-                                    </a>
-                                    @if(auth()->user()->isAdmin())
-                                    <a href="{{ route('wisata.edit', $wisata->id) }}" class="btn btn-warning"
-                                       data-bs-toggle="tooltip" title="Edit">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <form action="{{ route('wisata.destroy', $wisata->id) }}" method="POST" class="d-inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-danger" 
-                                                onclick="return confirm('Hapus wisata {{ $wisata->nama_tempat }}?')"
-                                                data-bs-toggle="tooltip" title="Hapus">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @else
-            <div class="text-center py-5">
-                <i class="fas fa-map-marker-alt fa-4x text-muted mb-3"></i>
-                <h5 class="text-muted">Tidak ada data wisata</h5>
-                <p class="text-muted">Mulai tambahkan wisata pertama Anda</p>
-                @if(auth()->user()->isAdmin())
-                <a href="{{ route('wisata.create') }}" class="btn btn-primary">
-                    <i class="fas fa-plus me-2"></i>Tambah Wisata Pertama
-                </a>
-                @endif
-            </div>
-        @endif
-    </div>
-    <div class="card-footer">
-        <a href="{{ url()->previous() }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left me-2"></i>Kembali
-        </a>
-    </div>
 </div>
-
-<script>
-// Initialize tooltips
-var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-    return new bootstrap.Tooltip(tooltipTriggerEl)
-});
-</script>
 @endsection
