@@ -9,27 +9,9 @@ use Illuminate\Support\Str;
 
 class WisataController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $query = Wisata::query();
-
-        // Search functionality
-        if ($request->has('search') && $request->search != '') {
-            $query->where('nama_tempat', 'like', '%' . $request->search . '%')
-                  ->orWhere('lokasi', 'like', '%' . $request->search . '%')
-                  ->orWhere('deskripsi', 'like', '%' . $request->search . '%');
-        }
-
-        // Filter by category
-        if ($request->has('kategori') && $request->kategori != '') {
-            $query->where('kategori', $request->kategori);
-        }
-
-        // Only show active wisata
-        $query->where('is_active', true);
-
-        $wisatas = $query->latest()->get();
-        
+        $wisatas = Wisata::where('is_active', true)->latest()->paginate(12);
         return view('wisatas.index', compact('wisatas'));
     }
 
@@ -41,29 +23,28 @@ class WisataController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nama_tempat' => 'required|string|max:255',
-            'lokasi' => 'required|string|max:255',
+            'nama_wisata' => 'required|string|max:255',
+            'lokasi' => 'required|string',
             'deskripsi' => 'required|string',
-            'kategori' => 'required|in:alam,budaya,kuliner,modern',
-            'foto' => 'required|image|mimes:jpg,jpeg,png|max:5120',
+            'harga_tiket' => 'required|numeric|min:0',
+            'jam_operasional' => 'required|string|max:255',
+            'kategori' => 'required|in:alam,budaya,sejarah,keluarga,petualangan',
+            'fasilitas' => 'required|string',
+            'gambar' => 'required|image|mimes:jpg,jpeg,png|max:5120',
             'rating' => 'nullable|numeric|min:0|max:5',
-            'jam_buka' => 'nullable|date_format:H:i',
-            'jam_tutup' => 'nullable|date_format:H:i',
-            'harga_tiket' => 'nullable|numeric|min:0',
+            'is_rekomendasi' => 'sometimes|boolean',
         ]);
 
-        // Generate slug
-        $validated['slug'] = Str::slug($validated['nama_tempat']);
+        // Generate slug and set defaults
+        $validated['slug'] = Str::slug($validated['nama_wisata']);
         $validated['is_active'] = true;
+        $validated['rating'] = $validated['rating'] ?? 0;
+        $validated['is_rekomendasi'] = $validated['is_rekomendasi'] ?? false;
 
         // Handle file upload
-        if ($request->hasFile('foto')) {
-            $validated['foto'] = $request->file('foto')->store('wisatas', 'public');
+        if ($request->hasFile('gambar')) {
+            $validated['gambar'] = $request->file('gambar')->store('wisatas', 'public');
         }
-
-        // Set default values if not provided
-        $validated['rating'] = $validated['rating'] ?? 0;
-        $validated['harga_tiket'] = $validated['harga_tiket'] ?? 0;
 
         Wisata::create($validated);
 
@@ -72,7 +53,6 @@ class WisataController extends Controller
 
     public function show(Wisata $wisata)
     {
-        // Check if wisata is active
         if (!$wisata->is_active && !auth()->user()->isAdmin()) {
             abort(404);
         }
@@ -88,30 +68,31 @@ class WisataController extends Controller
     public function update(Request $request, Wisata $wisata)
     {
         $validated = $request->validate([
-            'nama_tempat' => 'required|string|max:255',
-            'lokasi' => 'required|string|max:255',
+            'nama_wisata' => 'required|string|max:255',
+            'lokasi' => 'required|string',
             'deskripsi' => 'required|string',
-            'kategori' => 'required|in:alam,budaya,kuliner,modern',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
+            'harga_tiket' => 'required|numeric|min:0',
+            'jam_operasional' => 'required|string|max:255',
+            'kategori' => 'required|in:alam,budaya,sejarah,keluarga,petualangan',
+            'fasilitas' => 'required|string',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
             'rating' => 'nullable|numeric|min:0|max:5',
-            'jam_buka' => 'nullable|date_format:H:i',
-            'jam_tutup' => 'nullable|date_format:H:i',
-            'harga_tiket' => 'nullable|numeric|min:0',
+            'is_rekomendasi' => 'sometimes|boolean',
             'is_active' => 'sometimes|boolean',
         ]);
 
-        // Update slug if nama_tempat changed
-        if ($wisata->isDirty('nama_tempat')) {
-            $validated['slug'] = Str::slug($validated['nama_tempat']);
+        // Update slug if nama_wisata changed
+        if ($wisata->isDirty('nama_wisata')) {
+            $validated['slug'] = Str::slug($validated['nama_wisata']);
         }
 
         // Handle file upload
-        if ($request->hasFile('foto')) {
+        if ($request->hasFile('gambar')) {
             // Delete old photo
-            if ($wisata->foto) {
-                Storage::disk('public')->delete($wisata->foto);
+            if ($wisata->gambar) {
+                Storage::disk('public')->delete($wisata->gambar);
             }
-            $validated['foto'] = $request->file('foto')->store('wisatas', 'public');
+            $validated['gambar'] = $request->file('gambar')->store('wisatas', 'public');
         }
 
         $wisata->update($validated);
@@ -122,8 +103,8 @@ class WisataController extends Controller
     public function destroy(Wisata $wisata)
     {
         // Delete photo if exists
-        if ($wisata->foto) {
-            Storage::disk('public')->delete($wisata->foto);
+        if ($wisata->gambar) {
+            Storage::disk('public')->delete($wisata->gambar);
         }
 
         $wisata->delete();

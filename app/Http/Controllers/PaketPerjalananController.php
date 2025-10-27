@@ -86,8 +86,19 @@ class PaketPerjalananController extends Controller
 
     public function destroy(PaketPerjalanan $paketPerjalanan)
     {
-        $paketPerjalanan->delete();
+        // Hapus permanen (tidak menggunakan soft delete)
+        $paketPerjalanan->forceDelete();
 
-        return redirect()->route('paket-perjalanans.index')->with('success', 'Paket perjalanan berhasil dihapus!');
+        return redirect()->route('paket-perjalanans.index')->with('success', 'Paket perjalanan berhasil dihapus permanen!');
+    }
+
+    /**
+     * Nonaktifkan paket (alternatif dari delete)
+     */
+    public function deactivate(PaketPerjalanan $paketPerjalanan)
+    {
+        $paketPerjalanan->update(['is_active' => false]);
+
+        return redirect()->route('paket-perjalanans.index')->with('success', 'Paket perjalanan berhasil dinonaktifkan!');
     }
 }

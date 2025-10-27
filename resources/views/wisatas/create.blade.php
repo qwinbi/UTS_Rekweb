@@ -84,16 +84,74 @@
                         @enderror
                     </div>
 
-                    <div class="form-group">
-                        <label for="foto" class="form-label">Foto Wisata *</label>
-                        <input type="file" class="form-control @error('foto') is-invalid @enderror" 
-                               id="foto" name="foto" accept="image/*" required>
-                        <div class="form-text">
-                            Format: JPG, PNG, JPEG. Maksimal ukuran: 5MB
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="rating" class="form-label">Rating</label>
+                                <input type="number" class="form-control @error('rating') is-invalid @enderror" 
+                                       id="rating" name="rating" 
+                                       min="0" max="5" step="0.1" 
+                                       value="{{ old('rating', 0) }}"
+                                       placeholder="0-5">
+                                <div class="form-text">Skala 0-5</div>
+                                @error('rating')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
                         </div>
-                        @error('foto')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                        
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="harga_tiket" class="form-label">Harga Tiket (Rp)</label>
+                                <input type="number" class="form-control @error('harga_tiket') is-invalid @enderror" 
+                                       id="harga_tiket" name="harga_tiket" 
+                                       min="0" value="{{ old('harga_tiket', 0) }}"
+                                       placeholder="0 untuk gratis">
+                                @error('harga_tiket')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="foto" class="form-label">Foto Wisata *</label>
+                                <input type="file" class="form-control @error('foto') is-invalid @enderror" 
+                                       id="foto" name="foto" accept="image/*" required>
+                                <div class="form-text">
+                                    Format: JPG, PNG, JPEG. Maksimal ukuran: 5MB
+                                </div>
+                                @error('foto')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="jam_buka" class="form-label">Jam Buka</label>
+                                <input type="time" class="form-control @error('jam_buka') is-invalid @enderror" 
+                                       id="jam_buka" name="jam_buka" 
+                                       value="{{ old('jam_buka') }}">
+                                @error('jam_buka')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="jam_tutup" class="form-label">Jam Tutup</label>
+                                <input type="time" class="form-control @error('jam_tutup') is-invalid @enderror" 
+                                       id="jam_tutup" name="jam_tutup" 
+                                       value="{{ old('jam_tutup') }}">
+                                @error('jam_tutup')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
                     </div>
 
                     <div class="form-group mt-4">
@@ -114,7 +172,6 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Preview image before upload
         const fotoInput = document.getElementById('foto');
         if (fotoInput) {
             fotoInput.addEventListener('change', function(e) {
@@ -122,13 +179,11 @@
                 if (file) {
                     const reader = new FileReader();
                     reader.onload = function(e) {
-                        // Remove existing preview
                         const existingPreview = document.getElementById('image-preview');
                         if (existingPreview) {
                             existingPreview.remove();
                         }
                         
-                        // Create new preview
                         const preview = document.createElement('div');
                         preview.id = 'image-preview';
                         preview.className = 'mt-3';

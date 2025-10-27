@@ -30,7 +30,8 @@
                     <div class="col-md-8">
                         <div class="search-box">
                             <input type="text" name="search" class="form-control" 
-                                   placeholder="Cari wisata..." value="{{ request('search') }}">
+                                   placeholder="Cari wisata berdasarkan nama, lokasi, atau deskripsi..." 
+                                   value="{{ request('search') }}">
                         </div>
                     </div>
                     <div class="col-md-3">
@@ -65,10 +66,14 @@
                             <th>Nama Tempat</th>
                             <th>Lokasi</th>
                             <th>Kategori</th>
-                            <th>Deskripsi</th>
-                            <th width="150">Foto</th>
+                            <th>Rating</th>
+                            <th>Harga Tiket</th>
+                            <th>Jam Operasional</th>
+                            <th width="120">Foto</th>
                             @if(auth()->user()->isAdmin())
                             <th width="200" class="text-center">Aksi</th>
+                            @else
+                            <th width="100" class="text-center">Aksi</th>
                             @endif
                         </tr>
                     </thead>
@@ -78,51 +83,77 @@
                             <td>{{ $loop->iteration }}</td>
                             <td>
                                 <strong class="text-maroon">{{ $wisata->nama_tempat }}</strong>
+                                <br>
+                                <small class="text-muted">{{ Str::limit($wisata->deskripsi, 50) }}</small>
                             </td>
-                            <td>{{ $wisata->lokasi }}</td>
+                            <td>
+                                <i class="bi bi-geo-alt text-muted"></i>
+                                {{ Str::limit($wisata->lokasi, 30) }}
+                            </td>
                             <td>
                                 <span class="badge badge-{{ $wisata->kategori }}">
-                                    {{ ucfirst($wisata->kategori) }}
+                                    <i class="bi bi-tag"></i> {{ ucfirst($wisata->kategori) }}
                                 </span>
                             </td>
                             <td>
-                                <span class="d-inline-block text-truncate" style="max-width: 200px;">
-                                    {{ $wisata->deskripsi }}
-                                </span>
+                                @if($wisata->rating > 0)
+                                    <span class="text-warning">
+                                        <i class="bi bi-star-fill"></i> {{ number_format($wisata->rating, 1) }}
+                                    </span>
+                                @else
+                                    <span class="text-muted">Belum ada rating</span>
+                                @endif
+                            </td>
+                            <td>
+                                @if($wisata->harga_tiket > 0)
+                                    <span class="text-success">Rp {{ number_format($wisata->harga_tiket, 0, ',', '.') }}</span>
+                                @else
+                                    <span class="text-muted">Gratis</span>
+                                @endif
+                            </td>
+                            <td>
+                                @if($wisata->jam_buka && $wisata->jam_tutup)
+                                    <small>{{ $wisata->jam_buka->format('H:i') }} - {{ $wisata->jam_tutup->format('H:i') }}</small>
+                                @else
+                                    <small class="text-muted">-</small>
+                                @endif
                             </td>
                             <td>
                                 @if($wisata->foto)
                                     <img src="{{ asset('storage/' . $wisata->foto) }}" 
                                          alt="{{ $wisata->nama_tempat }}" 
-                                         class="img-thumbnail" width="60" height="60">
+                                         class="img-thumbnail" width="60" height="60"
+                                         onerror="this.src='https://via.placeholder.com/60x60?text=No+Image'">
                                 @else
-                                    <span class="text-muted">No Image</span>
+                                    <div class="text-center text-muted">
+                                        <i class="bi bi-image fs-4"></i>
+                                        <small class="d-block">No Image</small>
+                                    </div>
                                 @endif
                             </td>
-                            @if(auth()->user()->isAdmin())
-                            <td class="actions-column text-center">
-                                <a href="{{ route('wisatas.show', $wisata) }}" class="btn btn-info btn-sm">
-                                    <i class="bi bi-eye"></i>
-                                </a>
-                                <a href="{{ route('wisatas.edit', $wisata) }}" class="btn btn-warning btn-sm">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
-                                <form action="{{ route('wisatas.destroy', $wisata) }}" method="POST" class="d-inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm" 
-                                            onclick="return confirm('Apakah Anda yakin ingin menghapus wisata ini?')">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </form>
-                            </td>
-                            @else
                             <td class="text-center">
-                                <a href="{{ route('wisatas.show', $wisata) }}" class="btn btn-info btn-sm">
-                                    <i class="bi bi-eye"></i> Lihat
-                                </a>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ route('wisatas.show', $wisata) }}" class="btn btn-info btn-sm" 
+                                       data-bs-toggle="tooltip" title="Lihat Detail">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    @if(auth()->user()->isAdmin())
+                                    <a href="{{ route('wisatas.edit', $wisata) }}" class="btn btn-warning btn-sm"
+                                       data-bs-toggle="tooltip" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form action="{{ route('wisatas.destroy', $wisata) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm" 
+                                                onclick="return confirm('Apakah Anda yakin ingin menghapus wisata ini?')"
+                                                data-bs-toggle="tooltip" title="Hapus">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                    @endif
+                                </div>
                             </td>
-                            @endif
                         </tr>
                         @endforeach
                     </tbody>
@@ -154,3 +185,14 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    });
+</script>
+@endpush

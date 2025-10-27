@@ -11,7 +11,8 @@ class PenginapanController extends Controller
 {
     public function index()
     {
-        $penginapans = Penginapan::where('is_active', true)->latest()->get();
+        // UBAH: get() menjadi paginate(12)
+        $penginapans = Penginapan::where('is_active', true)->latest()->paginate(12);
         return view('penginapans.index', compact('penginapans'));
     }
 
