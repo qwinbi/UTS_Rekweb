@@ -51,7 +51,7 @@ class User extends Authenticatable
      */
     public function isAdmin(): bool
     {
-        return $this->is_admin === true || $this->is_admin === 1;
+        return $this->is_admin === true;
     }
 
     /**
@@ -84,5 +84,45 @@ class User extends Authenticatable
     public function paketPerjalanans()
     {
         return $this->hasMany(PaketPerjalanan::class);
+    }
+
+    /**
+     * Scope a query to only include admin users.
+     */
+    public function scopeAdmins($query)
+    {
+        return $query->where('is_admin', true);
+    }
+
+    /**
+     * Scope a query to only include regular users.
+     */
+    public function scopeRegularUsers($query)
+    {
+        return $query->where('is_admin', false);
+    }
+
+    /**
+     * Get the user's role name.
+     */
+    public function getRoleNameAttribute(): string
+    {
+        return $this->isAdmin() ? 'Admin' : 'User';
+    }
+
+    /**
+     * Make user an admin.
+     */
+    public function makeAdmin(): void
+    {
+        $this->update(['is_admin' => true]);
+    }
+
+    /**
+     * Make user a regular user.
+     */
+    public function makeRegularUser(): void
+    {
+        $this->update(['is_admin' => false]);
     }
 }

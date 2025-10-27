@@ -19,6 +19,7 @@ return new class extends Migration
                 $table->enum('role', ['admin', 'guest'])->default('guest');
                 $table->rememberToken();
                 $table->timestamps();
+                $table->boolean('is_admin')->default(0);
             });
         }
 

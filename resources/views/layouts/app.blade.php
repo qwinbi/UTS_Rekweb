@@ -39,6 +39,19 @@
                             <i class="bi bi-speedometer2"></i> Dashboard
                         </a>
                     </li>
+                    
+                    <!-- Admin Only Links -->
+                    @auth
+                        @if(auth()->user()->isAdmin())
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.*') ? 'active' : '' }}" 
+                               href="{{ route('admin.dashboard') }}">
+                                <i class="bi bi-shield-check"></i> Admin Panel
+                            </a>
+                        </li>
+                        @endif
+                    @endauth
+                    
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('wisatas.*') ? 'active' : '' }}" 
                            href="{{ route('wisatas.index') }}">
@@ -74,6 +87,16 @@
                             </span>
                         </a>
                         <div class="dropdown-menu dropdown-menu-end">
+                            <!-- Admin Dashboard Link in Dropdown -->
+                            @auth
+                                @if(auth()->user()->isAdmin())
+                                <a class="dropdown-item" href="{{ route('admin.dashboard') }}">
+                                    <i class="bi bi-shield-check"></i> Admin Dashboard
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                @endif
+                            @endauth
+                            
                             <a class="dropdown-item" href="{{ route('profile.edit') }}">
                                 <i class="bi bi-person"></i> Profile
                             </a>

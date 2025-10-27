@@ -63,7 +63,6 @@ class PenginapanController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            // Delete old image if exists
             if ($penginapan->gambar) {
                 Storage::disk('public')->delete($penginapan->gambar);
             }
@@ -77,7 +76,6 @@ class PenginapanController extends Controller
 
     public function destroy(Penginapan $penginapan)
     {
-        // Delete image if exists
         if ($penginapan->gambar) {
             Storage::disk('public')->delete($penginapan->gambar);
         }

@@ -46,15 +46,15 @@ class PaketPerjalananController extends Controller
 
         PaketPerjalanan::create($validated);
 
-        return redirect()->route('admin.paket.index')->with('success', 'Paket perjalanan berhasil ditambahkan!');
+        return redirect()->route('admin.paket-perjalanans.index')->with('success', 'Paket perjalanan berhasil ditambahkan!');
     }
 
-    public function edit(PaketPerjalanan $paket)
+    public function edit(PaketPerjalanan $paketPerjalanan)
     {
-        return view('admin.paket.edit', compact('paket'));
+        return view('admin.paket.edit', compact('paketPerjalanan'));
     }
 
-    public function update(Request $request, PaketPerjalanan $paket)
+    public function update(Request $request, PaketPerjalanan $paketPerjalanan)
     {
         $validated = $request->validate([
             'nama_paket' => 'required|string|max:255',
@@ -71,30 +71,30 @@ class PaketPerjalananController extends Controller
             'is_active' => 'sometimes|boolean',
         ]);
 
-        if ($paket->isDirty('nama_paket')) {
+        if ($paketPerjalanan->isDirty('nama_paket')) {
             $validated['slug'] = Str::slug($validated['nama_paket']);
         }
 
         if ($request->hasFile('gambar')) {
-            if ($paket->gambar) {
-                Storage::disk('public')->delete($paket->gambar);
+            if ($paketPerjalanan->gambar) {
+                Storage::disk('public')->delete($paketPerjalanan->gambar);
             }
             $validated['gambar'] = $request->file('gambar')->store('paket', 'public');
         }
 
-        $paket->update($validated);
+        $paketPerjalanan->update($validated);
 
-        return redirect()->route('admin.paket.index')->with('success', 'Paket perjalanan berhasil diperbarui!');
+        return redirect()->route('admin.paket-perjalanans.index')->with('success', 'Paket perjalanan berhasil diperbarui!');
     }
 
-    public function destroy(PaketPerjalanan $paket)
+    public function destroy(PaketPerjalanan $paketPerjalanan)
     {
-        if ($paket->gambar) {
-            Storage::disk('public')->delete($paket->gambar);
+        if ($paketPerjalanan->gambar) {
+            Storage::disk('public')->delete($paketPerjalanan->gambar);
         }
 
-        $paket->delete();
+        $paketPerjalanan->delete();
 
-        return redirect()->route('admin.paket.index')->with('success', 'Paket perjalanan berhasil dihapus!');
+        return redirect()->route('admin.paket-perjalanans.index')->with('success', 'Paket perjalanan berhasil dihapus!');
     }
 }
